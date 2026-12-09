@@ -18,7 +18,12 @@ in
 
   config = mkIf cfg.enable {
     networking = {
-      nameservers = [ "194.242.2.4#base.dns.mullvad.net" ];
+      nameservers = [
+        "1.1.1.1#one.one.one.one"
+        "1.0.0.1#one.one.one.one"
+        "2606:4700:4700::1111#one.one.one.one"
+        "2606:4700:4700::1001#one.one.one.one"
+      ];
       networkmanager.enable = true;
       firewall.enable = true;
     };
