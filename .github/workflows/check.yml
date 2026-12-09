@@ -9,11 +9,13 @@ on:
 jobs:
   check:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - name: Check Nix flake inputs
-        uses: DeterminateSystems/flake-checker-action@main
+        uses: DeterminateSystems/flake-checker-action@2004fe88e9f2484161d40d046c7bbdba6c64b3e9 # main
       - name: Install Nix
-        uses: DeterminateSystems/nix-installer-action@main
+        uses: DeterminateSystems/nix-installer-action@9c6b7c2d7dfd40c868d9f6bd8cd9139fd5390945 # main
       - name: Check Nix flake
         run: nix flake check --all-systems --show-trace

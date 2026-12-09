@@ -31,6 +31,12 @@ in
 
     services.tailscale = enabled;
 
+    boot.kernel.sysctl = {
+      # Match networking.firewall.checkReversePath = "loose" so strict kernel rp_filter doesn't break Tailscale exit nodes / subnet routing.
+      "net.ipv4.conf.all.rp_filter" = 2;
+      "net.ipv4.conf.default.rp_filter" = 2;
+    };
+
     networking = {
       firewall = {
         trustedInterfaces = [ config.services.tailscale.interfaceName ];
@@ -50,11 +56,11 @@ in
       # Make sure tailscale is running before trying to connect to tailscale
       after = [
         "network-pre.target"
-        "tailscale.service"
+        "tailscaled.service"
       ];
       wants = [
         "network-pre.target"
-        "tailscale.service"
+        "tailscaled.service"
       ];
       wantedBy = [ "multi-user.target" ];
 
@@ -68,7 +74,7 @@ in
 
         # Check if we are already authenticated to tailscale
         status="$(${tailscale}/bin/tailscale status -json | ${jq}/bin/jq -r .BackendState)"
-        if [ $status = "Running" ]; then # if so, then do nothing
+        if [ "$status" = "Running" ]; then # if so, then do nothing
           exit 0
         fi
 

@@ -17,7 +17,7 @@ in
   config = mkIf cfg.enable {
     xdg.terminal-exec = {
       enable = true;
-      settings.default = [ "ghostty.desktop" ];
+      settings.default = [ "com.mitchellh.ghostty.desktop" ];
     };
 
     stylix.targets.ghostty.fonts.enable = false;

@@ -46,7 +46,7 @@ pkgs.stdenvNoCC.mkDerivation {
   installPhase = ''
     mkdir -p ${installTarget}
 
-    find * -type f -mindepth 0 -maxdepth 0 -exec cp ./{} ${installTarget}/{} ';'
+    find * -mindepth 0 -maxdepth 0 -type f -exec cp ./{} ${installTarget}/{} ';'
   '';
 
   passthru = {

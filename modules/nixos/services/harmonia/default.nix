@@ -18,9 +18,12 @@ in
   };
 
   config = mkIf cfg.enable {
-    services.harmonia = {
-      cache.enable = true;
-      # settings.priority = cfg.priority;
+    services.harmonia.cache = {
+      enable = true;
+      settings = {
+        bind = "[::]:${toString cfg.port}";
+        priority = cfg.priority;
+      };
     };
 
     # Open firewall port

@@ -25,6 +25,11 @@ in
     stylix = {
       enable = true;
       autoEnable = true;
+      # Overlays (nixos-icons, gtksourceview) are already applied at the NixOS level
+      # and shared via home-manager.useGlobalPkgs = true.
+      overlays.enable = false;
+      # Rofi is unused; disabling avoids upstream Stylix's deprecated `programs.rofi.font` warning.
+      targets.rofi.enable = false;
       base16Scheme = "${pkgs.base16-schemes}/share/themes/catppuccin-mocha.yaml";
 
       image = pkgs.custom.wallpapers.${cfg.wallpaper};
@@ -48,7 +53,7 @@ in
 
         monospace = {
           package = pkgs.atkinson-hyperlegible-mono;
-          name = "atkinson-hyperlegible-mono";
+          name = "Atkinson Hyperlegible Mono";
         };
 
         emoji = {

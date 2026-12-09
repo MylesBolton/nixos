@@ -60,8 +60,8 @@ in
       "kernel.yama.ptrace_scope" = 1;
 
       # Reverse path filtering
-      "net.ipv4.conf.all.rp_filter" = 1;
-      "net.ipv4.conf.default.rp_filter" = 1;
+      "net.ipv4.conf.all.rp_filter" = mkDefault 1;
+      "net.ipv4.conf.default.rp_filter" = mkDefault 1;
 
       # Ignore ICMP redirects
       "net.ipv4.conf.all.accept_redirects" = 0;

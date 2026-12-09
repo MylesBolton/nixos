@@ -17,6 +17,8 @@ in
   };
 
   config = mkIf cfg.enable {
+    users.groups.media = { };
+
     services = {
       syncthing = {
         enable = true;

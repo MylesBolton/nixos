@@ -17,27 +17,27 @@ in
   };
 
   config = mkIf cfg.enable {
-  custom = {
-    system = {
-      nix.enable = true;
-      nix-ld.enable = true;
-      networking.enable = true;
-      locale.enable = true;
-      boot.enable = true;
-      zram.enable = true;
-      security.enable = true;
-      oom.enable = true;
+    custom = {
+      system = {
+        nix.enable = true;
+        nix-ld.enable = true;
+        networking.enable = true;
+        locale.enable = true;
+        boot.enable = true;
+        zram.enable = true;
+        security.enable = true;
+        oom.enable = true;
+      };
+      services = {
+        openssh.enable = true;
+        fwupd.enable = true;
+        agenix.enable = true;
+      };
+      user = {
+        name = "user";
+        initialPassword = "1337";
+      };
     };
-    services = {
-      openssh.enable = true;
-      fwupd.enable = true;
-      agenix.enable = true;
-    };
-    user = {
-      name = "user";
-      initialPassword = "1337";
-    };
-  };
 
     fonts = {
       packages = builtins.filter lib.attrsets.isDerivation (builtins.attrValues pkgs.nerd-fonts);

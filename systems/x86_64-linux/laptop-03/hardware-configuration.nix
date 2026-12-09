@@ -12,6 +12,7 @@
     "xhci_pci"
     "ehci_pci"
     "ahci"
+    "nvme"
     "usb_storage"
     "sd_mod"
     "rtsx_pci_sdmmc"

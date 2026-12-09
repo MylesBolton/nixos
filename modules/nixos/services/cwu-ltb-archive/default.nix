@@ -82,7 +82,7 @@ let
                 if pipe is not None:
                     async with pipe_lock:
                         if pipe is not None and (time.time() - last_active_time) >= IDLE_TIMEOUT_SECONDS:
-                            print(f"Model idle for {IDLE_TIMEOUT_SECONDS}s (20 mins). Unloading from GPU memory to free VRAM for games...")
+                            print(f"Model idle for {IDLE_TIMEOUT_SECONDS}s. Unloading from GPU memory to free VRAM for games...")
                             pipe = None
                             gc.collect()
                             print("Model unloaded. GPU memory freed for games and other workloads.")
@@ -153,6 +153,7 @@ let
 
         @app.post("/v1/chat/completions")
         async def chat_completions(req: ChatCompletionRequest):
+            global last_active_time
             ch = ov_genai.ChatHistory()
             
             tool_name = None
@@ -328,7 +329,7 @@ in
     gpuLlmPort = mkOpt int 8001 "Host port for OpenVINO LLM server.";
     gpuLlmIdleTimeout =
       mkOpt int 300
-        "Number of idle seconds before unloading OpenVINO LLM from GPU memory (default 1200 = 20 mins).";
+        "Number of idle seconds before unloading OpenVINO LLM from GPU memory (default 300 = 5 mins).";
     hostWanInterface =
       mkOpt (nullOr str) null
         "The WAN network interface on the host used for NAT routing (null for all egress interfaces).";
@@ -562,7 +563,7 @@ in
                             fi
 
                             # Extract all LTB sitemaps in reverse version order (e.g. ltb-3.xml, ltb-2.xml, ltb-1.xml)
-                            LTB_SITEMAPS=$(echo "$INDEX_XML" | grep -o 'https://www.cwu.org/wp-sitemap-posts-ltb-[0-9]\+\.xml' | sort -V -r | sort -u || true)
+                            LTB_SITEMAPS=$(echo "$INDEX_XML" | grep -o 'https://www.cwu.org/wp-sitemap-posts-ltb-[0-9]\+\.xml' | sort -V -r -u || true)
 
                             if [[ -z "$LTB_SITEMAPS" ]]; then
                               log "WARNING: No LTB sub-sitemaps found in index."
@@ -608,6 +609,8 @@ in
                                   continue
                                 fi
 
+                                POST_FAILED=0
+
                                 for PDF_REL_OR_FULL in $PDF_URLS; do
                                   if [[ "$PDF_REL_OR_FULL" =~ ^https?:// ]]; then
                                     PDF_URL="$PDF_REL_OR_FULL"
@@ -650,17 +653,23 @@ in
                                     else
                                       log "ERROR: $SAFE_FILENAME is not a valid PDF (MIME: $MIME_TYPE). Discarding."
                                       rm -f "$TEMP_FILE"
+                                      POST_FAILED=1
                                     fi
                                   else
                                     log "ERROR: Download failed for $PDF_URL"
                                     rm -f "$TEMP_FILE"
+                                    POST_FAILED=1
                                   fi
 
                                   sleep 1
                                 done
 
-                                # Mark post as processed
-                                echo "$POST_URL" >> "$STATE_FILE"
+                                # Mark post as processed only if all PDFs succeeded
+                                if [[ "$POST_FAILED" -eq 0 ]]; then
+                                  echo "$POST_URL" >> "$STATE_FILE"
+                                else
+                                  log "WARNING: One or more PDFs failed for $POST_URL; will retry on next run."
+                                fi
                               done
                             done
 

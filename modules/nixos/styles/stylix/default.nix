@@ -42,7 +42,7 @@ in
 
         monospace = {
           package = pkgs.atkinson-hyperlegible-mono;
-          name = "atkinson-hyperlegible-mono";
+          name = "Atkinson Hyperlegible Mono";
         };
 
         emoji = {

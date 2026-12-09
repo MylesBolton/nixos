@@ -17,7 +17,7 @@ in
   };
 
   config = mkIf cfg.enable {
-    xdg.configFile."BetterDicord/data/stable/custom.css" = {
+    xdg.configFile."BetterDiscord/data/stable/custom.css" = {
       source = ./custom.css;
     };
     home.packages = with pkgs; [ goofcord ];

@@ -55,7 +55,7 @@ rec {
   ## ```
   ##
   #@ Type -> Any -> String
-  mkPackageOpt' = mkOpt types.package;
+  mkPackageOpt' = mkOpt' types.package;
 
   enabled = {
     ## Quickly enable an option.

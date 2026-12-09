@@ -18,24 +18,27 @@ in
 
   config = mkIf cfg.enable {
     # Better scheduling for CPU cycles - thanks System76!!!
-    services.system76-scheduler.settings.cfsProfiles.enable = true;
+    services.system76-scheduler = {
+      enable = true;
+      settings.cfsProfiles.enable = true;
+    };
 
     # Enable TLP (better than gnomes internal power manager)
     services.tlp = {
-      enable = true;
+      enable = mkDefault true;
       settings = {
         CPU_BOOST_ON_AC = 1;
         CPU_BOOST_ON_BAT = 0;
         CPU_SCALING_GOVERNOR_ON_AC = "performance";
         CPU_SCALING_GOVERNOR_ON_BAT = "powersave";
         USB_AUTOSUSPEND = 0;
-        AHCI_RUNTIME_PM_ON_AC = 1;
-        USB_EXLUDE_PHONE = 1;
+        AHCI_RUNTIME_PM_ON_AC = "on";
+        USB_EXCLUDE_PHONE = 1;
       };
     };
 
     # Disable GNOMEs power management
-    services.power-profiles-daemon.enable = false;
+    services.power-profiles-daemon.enable = mkDefault false;
 
     # Enable powertop
     powerManagement.powertop.enable = true;

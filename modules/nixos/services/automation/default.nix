@@ -50,9 +50,9 @@ in
           fi
         ''}
 
-        if [[ -n $(git status --porcelain) ]]; then
+        if [[ -n $(git status --porcelain flake.lock) ]]; then
           echo "Changes detected, committing and pushing..."
-          git add .
+          git add flake.lock
           git commit -m "chore: automated updates (flake/keys)"
           git push origin main
         else

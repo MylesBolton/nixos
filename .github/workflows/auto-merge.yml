@@ -3,6 +3,8 @@ on:
   - pull_request_target
 jobs:
   auto-merge-dependency-updates:
+    # Only run on PRs originating from this repository (never from external forks)
+    if: github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -11,4 +13,4 @@ jobs:
       group: "auto-merge:${{ github.head_ref }}"
       cancel-in-progress: true
     steps:
-      - uses: Mic92/auto-merge@main
+      - uses: Mic92/auto-merge@9d1aefd734bcef86fa1be6f6f1f9c4f5644f3d92 # main
