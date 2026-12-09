@@ -22,7 +22,7 @@ in
           "@wheel"
           "root"
         ];
-        auto-optimise-store = lib.mkDefault true;
+        auto-optimise-store = lib.mkDefault false;
         use-xdg-base-directories = true;
         experimental-features = [
           "nix-command"
@@ -46,15 +46,19 @@ in
         substituters = [
           "https://cache.nixos.org"
           "https://nix-community.cachix.org"
+          "https://cache.lantian.pub/lantian"
+          "https://nix-cache.tokidoki.dev/tokidoki"
         ];
         trusted-public-keys = [
           "cache.nixos.org-1:6NCHdD59X431o0gWypbMrAURkbJ16ZPMQFGspcDShjY="
           "nix-community.cachix.org-1:mB9FSh9qf2dCimDSUo8Zy7bkq5CX+/rkCWyvRCYg3Fs="
+          "lantian:WVGO7vsRMSEN+h7Lp7kv6SAmrkEXgUGbbXm7jMDjBuQ="
+          "tokidoki:MD4VWt3kK8Fmz3jkiGoNRJIW31/QAm7l1Dcgz2Xa4hk="
         ];
       };
 
       gc.automatic = false;
-      optimise.automatic = false;
+      optimise.automatic = true;
 
       generateRegistryFromInputs = true;
       generateNixPathFromInputs = true;

@@ -3,9 +3,13 @@
   nixConfig = {
     extra-substituters = [
       "https://nix-community.cachix.org"
+      "https://cache.lantian.pub/lantian"
+      "https://nix-cache.tokidoki.dev/tokidoki"
     ];
     extra-trusted-public-keys = [
       "nix-community.cachix.org-1:mB9FSh9qf2dCimDSUo8Zy7bkq5CX+/rkCWyvRCYg3Fs="
+      "lantian:WVGO7vsRMSEN+h7Lp7kv6SAmrkEXgUGbbXm7jMDjBuQ="
+      "tokidoki:MD4VWt3kK8Fmz3jkiGoNRJIW31/QAm7l1Dcgz2Xa4hk="
     ];
   };
   inputs = {
@@ -45,11 +49,8 @@
       url = "github:nix-community/nix-vscode-extensions";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    nix-cachyos-kernel.url = "github:xddxdd/nix-cachyos-kernel";
-    nix-gaming-edge = {
-      url = "github:powerofthe69/nix-gaming-edge";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
+    nix-cachyos-kernel.url = "github:xddxdd/nix-cachyos-kernel/release";
+    nix-gaming-edge.url = "github:powerofthe69/nix-gaming-edge";
     agenix = {
       url = "github:ryantm/agenix";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -96,13 +97,8 @@
         nix-vscode-extensions.overlays.default
         nix-gaming-edge.overlays.default
         nix-gaming-edge.overlays.proton-cachyos
-        nix-cachyos-kernel.overlays.default
+        nix-cachyos-kernel.overlays.pinned
         inputs.antigravity-nix.overlays.default
-        (_: prev: {
-          openldap = prev.openldap.overrideAttrs {
-            doCheck = false;
-          };
-        })
       ];
 
       systems.modules.nixos = with inputs; [
