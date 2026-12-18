@@ -47,7 +47,7 @@ in
         checkReversePath = "loose";
       };
 
-      networkmanager.unmanaged = [ "tailscale0" ];
+      networkmanager.unmanaged = [ config.services.tailscale.interfaceName ];
     };
 
     systemd.services.tailscale-autoconnect = mkIf cfg.autoconnect.enable {

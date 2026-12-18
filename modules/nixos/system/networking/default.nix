@@ -14,6 +14,12 @@ in
 {
   options.custom.system.networking = with types; {
     enable = mkBoolOpt false "Whether or not to manage networking settings.";
+    nameservers = mkOpt (listOf str) [
+      "9.9.9.9#dns.quad9.net"
+      "149.112.112.112#dns.quad9.net"
+      "2620:fe::fe#dns.quad9.net"
+      "2620:fe::9#dns.quad9.net"
+    ] "DNS nameservers to use with systemd-resolved (defaults to Quad9 DoT).";
   };
 
   config = mkIf cfg.enable {
@@ -24,15 +30,12 @@ in
     systemd.services.NetworkManager-wait-online.enable = lib.mkDefault false;
 
     networking = {
-      nameservers = [
-        "1.1.1.1#one.one.one.one"
-        "1.0.0.1#one.one.one.one"
-        "2606:4700:4700::1111#one.one.one.one"
-        "2606:4700:4700::1001#one.one.one.one"
-      ];
+      nameservers = cfg.nameservers;
       networkmanager.enable = true;
       firewall.enable = true;
     };
+
+    boot.kernelModules = [ "tcp_bbr" ];
 
     boot.kernel.sysctl = {
       "net.ipv4.tcp_fastopen" = 3;
@@ -44,10 +47,11 @@ in
       enable = true;
       settings = {
         Resolve = {
-          DNSSEC = "true";
+          DNSSEC = "allow-downgrade";
           Domains = [ "~." ];
           FallbackDNS = [ ];
-          DNSOverTLS = "yes";
+          DNSOverTLS = "opportunistic";
+          MulticastDNS = "no";
         };
       };
     };

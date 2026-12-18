@@ -9,6 +9,7 @@ with lib;
 with lib.custom;
 let
   cfg = config.custom.services.cwu-ltb-archive;
+  hostName = config.networking.hostName;
 
   customPaperlessSrc = pkgs.runCommand "paperless-hybrid-src" { } ''
     mkdir -p $out/lib/paperless-ngx
@@ -350,17 +351,21 @@ in
     # -------------------------------------------------------------------------
     # HOST NETWORKING & NAT CONFIGURATION
     # -------------------------------------------------------------------------
+    networking.networkmanager.unmanaged = [ "interface-name:ve-*" ];
+
     networking.nat = {
       enable = true;
       internalInterfaces = [ "ve-+" ];
       externalInterface = cfg.hostWanInterface;
     };
 
-    networking.firewall.allowedTCPPorts = [
-      cfg.hostPort
-      cfg.ollamaPort
-    ]
-    ++ (optional cfg.enableGpuLlm cfg.gpuLlmPort);
+    networking.firewall = {
+      allowedTCPPorts = [
+        cfg.hostPort
+        cfg.ollamaPort
+      ];
+      interfaces."ve-+".allowedTCPPorts = optional cfg.enableGpuLlm cfg.gpuLlmPort;
+    };
 
     # -------------------------------------------------------------------------
     # OPENVINO LLM SERVICE (INTEL ARC B580 DISCRETE GPU)
@@ -413,8 +418,8 @@ in
 
           networking.defaultGateway = cfg.containerHostIp;
           networking.nameservers = [
-            "1.1.1.1"
-            "8.8.8.8"
+            "9.9.9.9"
+            "149.112.112.112"
           ];
           networking.useHostResolvConf = false;
           networking.firewall.allowedTCPPorts = [
@@ -450,7 +455,13 @@ in
 
             settings = {
               PAPERLESS_ALLOWED_HOSTS = "*";
-              PAPERLESS_CSRF_TRUSTED_ORIGINS = "http://10.0.3.134:${toString cfg.hostPort},http://127.0.0.1:${toString cfg.hostPort},http://localhost:${toString cfg.hostPort}";
+              PAPERLESS_CSRF_TRUSTED_ORIGINS = concatStringsSep "," [
+                "http://${hostName}:${toString cfg.hostPort}"
+                "http://${hostName}.local:${toString cfg.hostPort}"
+                "http://10.0.3.134:${toString cfg.hostPort}"
+                "http://127.0.0.1:${toString cfg.hostPort}"
+                "http://localhost:${toString cfg.hostPort}"
+              ];
 
               # Static files directory
               PAPERLESS_STATICDIR = "${pkgs.paperless-ngx}/lib/paperless-ngx/static";
