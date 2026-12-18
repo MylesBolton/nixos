@@ -35,5 +35,12 @@ in
 
     boot.supportedFilesystems = lib.mkDefault cfg.supportedFilesystems;
     boot.kernelPackages = lib.mkDefault cfg.kernelPackages;
+
+    # systemd 262's systemd-coredumpd requires kernel >= 6.19 for @@ core_pattern sockets;
+    # on older kernels it skips via ExecCondition and triggers a bogus dependency failure
+    # for systemd-coredump-register.service. Classic systemd-coredump.socket still works.
+    systemd.services.systemd-coredumpd.enable = lib.mkIf (lib.versionOlder config.boot.kernelPackages.kernel.version "6.19") (
+      lib.mkDefault false
+    );
   };
 }

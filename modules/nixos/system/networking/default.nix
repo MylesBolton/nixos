@@ -17,6 +17,12 @@ in
   };
 
   config = mkIf cfg.enable {
+    # Prevent nixos-facter from enabling dhcpcd alongside NetworkManager
+    facter.detected.dhcp.enable = lib.mkDefault false;
+
+    # Don't block boot for 60s waiting for all interfaces to get DHCP
+    systemd.services.NetworkManager-wait-online.enable = lib.mkDefault false;
+
     networking = {
       nameservers = [
         "1.1.1.1#one.one.one.one"
