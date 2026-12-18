@@ -57,7 +57,7 @@ in
         always-center-icons = true;
         animation-time = 0.10000000000000002;
         apply-custom-theme = false;
-        background-color = "rgb(21,23,35)";
+        background-color = "rgb(${config.lib.stylix.colors.base00-rgb-r},${config.lib.stylix.colors.base00-rgb-g},${config.lib.stylix.colors.base00-rgb-b})";
         background-opacity = 1.0;
         click-action = "focus-minimize-or-previews";
         custom-background-color = true;

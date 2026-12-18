@@ -12,7 +12,8 @@ let
 in
 {
   options.custom.styles.stylix = with types; {
-    enable = mkBoolOpt false "Enable stylix";
+    enable = mkBoolOpt true "Enable stylix";
+    wallpaper = mkOpt str "jellyfish" "wallpaper name";
   };
 
   config = lib.mkIf cfg.enable {
@@ -22,8 +23,9 @@ in
       # NixOS unstable (27.05) is ahead of upstream Stylix's release.nix (26.11).
       enableReleaseChecks = false;
       base16Scheme = "${pkgs.base16-schemes}/share/themes/catppuccin-mocha.yaml";
-      homeManagerIntegration.autoImport = false;
-      homeManagerIntegration.followSystem = false;
+      image = pkgs.custom.wallpapers.${cfg.wallpaper};
+      homeManagerIntegration.autoImport = true;
+      homeManagerIntegration.followSystem = true;
 
       cursor = {
         name = "Bibata-Modern-Classic";
