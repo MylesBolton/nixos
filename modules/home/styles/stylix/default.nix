@@ -25,11 +25,15 @@ in
     stylix = {
       enable = true;
       autoEnable = true;
+      # Home Manager master (27.05) is ahead of upstream Stylix's release.nix (26.11).
+      enableReleaseChecks = false;
       # Overlays (nixos-icons, gtksourceview) are already applied at the NixOS level
       # and shared via home-manager.useGlobalPkgs = true.
       overlays.enable = false;
       # Rofi is unused; disabling avoids upstream Stylix's deprecated `programs.rofi.font` warning.
       targets.rofi.enable = false;
+      # River is unused; disabling avoids upstream Stylix's deprecated `wayland.windowManager.river.settings` warning.
+      targets.river.enable = false;
       base16Scheme = "${pkgs.base16-schemes}/share/themes/catppuccin-mocha.yaml";
 
       image = pkgs.custom.wallpapers.${cfg.wallpaper};

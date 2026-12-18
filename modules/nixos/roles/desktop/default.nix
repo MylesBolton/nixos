@@ -37,7 +37,7 @@ in
       rustdesk-flutter
       ghostty
       lshw-gui
-      nvtopPackages.full
+      nvtop
       piper
       qmk
       vial

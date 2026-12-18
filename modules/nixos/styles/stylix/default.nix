@@ -19,6 +19,8 @@ in
     stylix = {
       enable = true;
       autoEnable = true;
+      # NixOS unstable (27.05) is ahead of upstream Stylix's release.nix (26.11).
+      enableReleaseChecks = false;
       base16Scheme = "${pkgs.base16-schemes}/share/themes/catppuccin-mocha.yaml";
       homeManagerIntegration.autoImport = false;
       homeManagerIntegration.followSystem = false;
