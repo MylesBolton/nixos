@@ -17,12 +17,12 @@ jobs:
       contents: read
     steps:
       - name: Checkout repository
-        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
       - name: Install Nix
-        uses: DeterminateSystems/nix-installer-action@9c6b7c2d7dfd40c868d9f6bd8cd9139fd5390945 # main
+        uses: DeterminateSystems/nix-installer-action@c8249a3f7a40404c74628cf4686960563414c544 # main
 
       - name: Setup Magic Nix Cache
         uses: DeterminateSystems/magic-nix-cache-action@84c0677f58dcedf3b91f8223ce36a9ea5b3c84b7 # v15
