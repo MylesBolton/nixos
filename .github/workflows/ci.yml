@@ -1,4 +1,4 @@
-name: "Nix Lint & Format"
+name: "CI"
 
 on:
   workflow_dispatch:
@@ -11,7 +11,7 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  lint:
+  nix-check:
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -21,8 +21,14 @@ jobs:
         with:
           persist-credentials: false
 
+      - name: Check Nix flake inputs
+        uses: DeterminateSystems/flake-checker-action@11d17c5aa8be3ef10441e80f7b1e654882326191 # main
+
       - name: Install Nix
         uses: DeterminateSystems/nix-installer-action@c8249a3f7a40404c74628cf4686960563414c544 # main
+        with:
+          extra-conf: |
+            accept-flake-config = true
 
       - name: Setup Magic Nix Cache
         uses: DeterminateSystems/magic-nix-cache-action@84c0677f58dcedf3b91f8223ce36a9ea5b3c84b7 # v15
@@ -37,3 +43,23 @@ jobs:
       - name: Check for Nix anti-patterns (statix)
         continue-on-error: true
         run: nix run --inputs-from . nixpkgs#statix -- check .
+
+      - name: Check Nix flake
+        run: nix flake check --all-systems --show-trace --accept-flake-config
+
+  secrets:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Scan for plaintext secrets (gitleaks)
+        uses: gitleaks/gitleaks-action@e0c47f4f8be36e29cdc102c57e68cb5cbf0e8d1e # v3.0.0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
