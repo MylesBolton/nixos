@@ -22,6 +22,8 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
 
       - name: Install Nix
         uses: DeterminateSystems/nix-installer-action@9c6b7c2d7dfd40c868d9f6bd8cd9139fd5390945 # main
@@ -48,6 +50,8 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
 
       - name: Install Nix
         uses: DeterminateSystems/nix-installer-action@9c6b7c2d7dfd40c868d9f6bd8cd9139fd5390945 # main
@@ -59,7 +63,9 @@ jobs:
         uses: DeterminateSystems/magic-nix-cache-action@84c0677f58dcedf3b91f8223ce36a9ea5b3c84b7 # v15
 
       - name: Build package (${{ matrix.package }})
-        run: nix build --no-link --show-trace --accept-flake-config ".#packages.x86_64-linux.${{ matrix.package }}"
+        env:
+          TARGET: ${{ matrix.package }}
+        run: nix build --no-link --show-trace --accept-flake-config ".#packages.x86_64-linux.${TARGET}"
 
   build-homes:
     needs: discover
@@ -74,6 +80,8 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
 
       - name: Free disk space
         run: |
@@ -90,7 +98,9 @@ jobs:
         uses: DeterminateSystems/magic-nix-cache-action@84c0677f58dcedf3b91f8223ce36a9ea5b3c84b7 # v15
 
       - name: Build Home Manager profile (${{ matrix.home }})
-        run: nix build --no-link --show-trace --accept-flake-config ".#homeConfigurations.\"${{ matrix.home }}\".activationPackage"
+        env:
+          TARGET: ${{ matrix.home }}
+        run: nix build --no-link --show-trace --accept-flake-config ".#homeConfigurations.\"${TARGET}\".activationPackage"
 
   build-nixos:
     needs: discover
@@ -105,6 +115,8 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
 
       - name: Free disk space
         run: |
@@ -121,4 +133,6 @@ jobs:
         uses: DeterminateSystems/magic-nix-cache-action@84c0677f58dcedf3b91f8223ce36a9ea5b3c84b7 # v15
 
       - name: Build NixOS host (${{ matrix.host }})
-        run: nix build --no-link --show-trace --accept-flake-config ".#nixosConfigurations.\"${{ matrix.host }}\".config.system.build.toplevel"
+        env:
+          TARGET: ${{ matrix.host }}
+        run: nix build --no-link --show-trace --accept-flake-config ".#nixosConfigurations.\"${TARGET}\".config.system.build.toplevel"

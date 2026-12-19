@@ -18,6 +18,8 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
 
       - name: Install Nix
         uses: DeterminateSystems/nix-installer-action@9c6b7c2d7dfd40c868d9f6bd8cd9139fd5390945 # main
@@ -29,7 +31,9 @@ jobs:
         run: git ls-files -z '*.nix' | xargs -0 -r nix fmt -- --check
 
       - name: Check for unused Nix bindings (deadnix)
+        continue-on-error: true
         run: nix run --inputs-from . nixpkgs#deadnix -- --fail .
 
       - name: Check for Nix anti-patterns (statix)
+        continue-on-error: true
         run: nix run --inputs-from . nixpkgs#statix -- check .

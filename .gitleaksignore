@@ -1,0 +1,2 @@
+# False positive: commented-out curl example referencing a Nix store path variable, not a real secret
+modules/nixos/services/automation/default.nix:curl-auth-user:48
