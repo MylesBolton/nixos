@@ -11,7 +11,7 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  nix-check:
+  check:
     runs-on: ubuntu-latest
     permissions:
       contents: read
