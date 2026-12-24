@@ -41,16 +41,20 @@ in
       }
     ];
 
-    environment.systemPackages = with pkgs.gnomeExtensions; [
-      blur-my-shell
-      headsetcontrol
-      tactile
-      syncthing-indicator
-      dash-to-dock
-      caffeine
-      sound-percentage
-      gsconnect
-    ];
+    environment.systemPackages =
+      (with pkgs; [
+        nautilus-python
+      ])
+      ++ (with pkgs.gnomeExtensions; [
+        blur-my-shell
+        headsetcontrol
+        tactile
+        syncthing-indicator
+        dash-to-dock
+        caffeine
+        sound-percentage
+        gsconnect
+      ]);
     environment.gnome.excludePackages = (
       with pkgs;
       [
@@ -60,6 +64,7 @@ in
         gnome-text-editor
         gnome-calendar
         gnome-characters
+        gnome-console
         gnome-contacts
         gnome-font-viewer
         gnome-logs

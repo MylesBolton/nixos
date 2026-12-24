@@ -18,6 +18,7 @@ in
 
   config = mkIf cfg.enable {
     custom.apps.vscode.enable = true;
+    custom.apps.radicle.enable = true;
     home.packages = with pkgs; [
       xpipe
       nixfmt
