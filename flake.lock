@@ -636,16 +636,18 @@
     },
     "nixpkgs-stable": {
       "locked": {
-        "lastModified": 1797538450,
-        "narHash": "sha256-L+QR2/Mrnz3s/osFfYnHwhWvRuLm4gRwi0CdcWtnN8Y=",
-        "rev": "d33083e70a19ddc785e800fe616d5458c4651efb",
-        "revCount": 1132474,
-        "type": "tarball",
-        "url": "https://api.flakehub.com/f/pinned/NixOS/nixpkgs/0.2611.1132474%2Brev-d33083e70a19ddc785e800fe616d5458c4651efb/01a287a6-f646-7113-aaa9-80b5acbe6567/source.tar.gz"
+        "lastModified": 1797992934,
+        "narHash": "sha256-87L3IbZXHiTMm++tTFFuX8MmiGxnsxYRj16TOZ4z6iw=",
+        "owner": "NixOS",
+        "repo": "nixpkgs",
+        "rev": "a70507a5bf7d2cf17e49402ec3da4471a4d2867d",
+        "type": "github"
       },
       "original": {
-        "type": "tarball",
-        "url": "https://flakehub.com/f/NixOS/nixpkgs/%2A"
+        "owner": "NixOS",
+        "ref": "nixos-26.11",
+        "repo": "nixpkgs",
+        "type": "github"
       }
     },
     "nixpkgs-unstable": {

@@ -1,0 +1,85 @@
+name: "Bump nixpkgs-stable"
+
+on:
+  workflow_dispatch:
+  schedule:
+    # Weekly on Mondays at 03:00 UTC
+    - cron: "0 3 * * 1"
+
+concurrency:
+  group: "${{ github.workflow }}"
+  cancel-in-progress: true
+
+jobs:
+  bump:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Check for newer NixOS stable branch
+        id: check
+        run: |
+          latest=$(git ls-remote --heads https://github.com/NixOS/nixpkgs.git 'refs/heads/nixos-[0-9][0-9].[0-9][0-9]' \
+            | awk -F/ '{print $NF}' \
+            | sort -V \
+            | tail -n 1)
+
+          current=$(sed -nE 's/.*nixpkgs-stable\.url = "github:NixOS\/nixpkgs\/(nixos-[0-9]{2}\.[0-9]{2})";.*/\1/p' flake.nix)
+
+          echo "Current: ${current}"
+          echo "Latest:  ${latest}"
+
+          if [ -z "$latest" ] || [ -z "$current" ]; then
+            echo "::error::Failed to determine current or latest NixOS stable branch"
+            exit 1
+          fi
+
+          if [ "$latest" = "$current" ]; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+            echo "current=${current}" >> "$GITHUB_OUTPUT"
+            echo "latest=${latest}" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Install Nix
+        if: steps.check.outputs.changed == 'true'
+        uses: DeterminateSystems/nix-installer-action@c8249a3f7a40404c74628cf4686960563414c544 # main
+        with:
+          extra-conf: |
+            accept-flake-config = true
+
+      - name: Update flake.nix and flake.lock
+        if: steps.check.outputs.changed == 'true'
+        env:
+          LATEST: ${{ steps.check.outputs.latest }}
+        run: |
+          sed -i -E "s|nixpkgs-stable\.url = \"github:NixOS/nixpkgs/nixos-[0-9]{2}\.[0-9]{2}\";|nixpkgs-stable.url = \"github:NixOS/nixpkgs/${LATEST}\";|" flake.nix
+          nix flake update nixpkgs-stable
+
+      - name: Open pull request
+        if: steps.check.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          CURRENT: ${{ steps.check.outputs.current }}
+          LATEST: ${{ steps.check.outputs.latest }}
+        run: |
+          branch="chore/bump-nixpkgs-stable-${LATEST}"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -B "$branch"
+          git add flake.nix flake.lock
+          git commit -m "chore: bump nixpkgs-stable to ${LATEST}"
+          git push --force origin "$branch"
+
+          if ! gh pr list --head "$branch" --state open --json number --jq '.[0].number' | grep -q .; then
+            gh pr create \
+              --base main \
+              --head "$branch" \
+              --title "chore: bump nixpkgs-stable from ${CURRENT} to ${LATEST}" \
+              --body "Automated bump of \`nixpkgs-stable\` in \`flake.nix\` and \`flake.lock\` to the latest NixOS stable branch (\`${LATEST}\`)."
+          fi
